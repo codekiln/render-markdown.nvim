@@ -232,6 +232,32 @@ describe('table', function()
         })
     end)
 
+    it('grid without wrap in list indented with tab', function()
+        util.setup.text({
+            '',
+            '- item',
+            '\t| A | B |',
+            '\t| --- | --- |',
+            '\t| 1 | 2 |',
+            '\t| 3 | 4 |',
+            '',
+        }, {
+            pipe_table = { grid = true, wrap = false },
+        })
+
+        util.assert_screen({
+            '',
+            '● item',
+            '    ┌─────┬─────┐',
+            '    │ A   │ B   │',
+            '    ├─────┼─────┤',
+            '    │ 1   │ 2   │',
+            '    ├─────┼─────┤',
+            '    │ 3   │ 4   │',
+            '    └─────┴─────┘',
+        })
+    end)
+
     it('raw', function()
         util.setup.text(lines, {
             pipe_table = { cell = 'raw' },

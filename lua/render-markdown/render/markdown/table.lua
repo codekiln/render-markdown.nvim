@@ -253,7 +253,7 @@ function Render:border_row(row, position, lines)
             or not (target and str.width(target) == 0)
             or not self.context.used:take(target_row)
         start_row = virtual and start_row or target_row
-        line:pad(self.data.layout.col)
+        line:pad(self:display_col(row.node.start_row, self.data.layout.col))
     end
 
     line:extend(self:border_line(position, {}))
@@ -277,6 +277,29 @@ function Render:border_row(row, position, lines)
             virt_lines_above = position == 'above',
         })
     end
+end
+
+---@private
+---@param row integer
+---@param col integer
+---@return integer
+function Render:display_col(row, col)
+    -- col counts bytes, a tab before the table spans up to tabstop columns
+    local buf = self.context.buf
+    local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1]
+    local prefix = (line or ''):sub(1, col)
+    if not prefix:find('\t') then
+        return str.width(prefix)
+    end
+    local tabstop = env.buf.get(buf, 'tabstop')
+    local result = 0
+    for text, tab in prefix:gmatch('([^\t]*)(\t?)') do
+        result = result + str.width(text)
+        if tab ~= '' then
+            result = result + tabstop - (result % tabstop)
+        end
+    end
+    return result
 end
 
 ---@private
